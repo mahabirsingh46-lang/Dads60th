@@ -281,742 +281,741 @@
   <!-- Supabase JS (no npm needed) -->
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script>
-    /**********************
-     * CONFIG (edit these)
-     **********************/
-    const QUIZ_VERSION = "v1";
+    (() => {
+      /**********************
+       * CONFIG (edit these)
+       **********************/
+      const QUIZ_VERSION = "v1";
 
-    const SUPABASE_URL = "https://odelyaiksaqbobmhorsc.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kZWx5YWlrc2FxYm9ibWhvcnNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAzMjI5MTgsImV4cCI6MjA4NTg5ODkxOH0.yWfM_N5876JORW9BYWX9iIAISt3pMJt4Xc3eFOHa2uI"; // <- paste your anon key here
+      const SUPABASE_URL = "https://odelyaiksaqbobmhorsc.supabase.co";
+      const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kZWx5YWlrc2FxYm9ibWhvcnNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAzMjI5MTgsImV4cCI6MjA4NTg5ODkxOH0.yWfM_N5876JORW9BYWX9iIAISt3pMJt4Xc3eFOHa2uI"; // <- paste your anon key here
 
-    // Browser-only admin password (UI-level protection only)
-    const RESET_PASSWORD = "Dad60Reset!";
+      // Browser-only admin password (UI-level protection only)
+      const RESET_PASSWORD = "Dad60Reset!";
 
-    // Photos
-    const HERO_PHOTO_URL = "https://res.cloudinary.com/dspmhtcux/image/upload/v1770322985/hero_photo_bsl2x4.png";
-    const YEAR_PHOTO_URL = "https://res.cloudinary.com/dspmhtcux/image/upload/v1770322977/guess_the_year_ybfupi.jpg";
-    const LIVERPOOL_PHOTO_URL = "https://res.cloudinary.com/dspmhtcux/image/upload/v1770323103/liverpool_smojry.png";
-    const SLEEPING_SOFA_PHOTO_URL = "https://res.cloudinary.com/dspmhtcux/image/upload/v1770323004/sleeping_sofa_pj2yuk.png";
-    const MUM_BOSS_PHOTO_URL = "https://res.cloudinary.com/dspmhtcux/image/upload/v1770323005/Yes_boss_rh1jgw.png";
-    const CAKE_PHOTO_URL = "https://res.cloudinary.com/dspmhtcux/image/upload/v1770323113/Eating_ffxvgv.png";
-    const SOFA_PHOTO_URL = "https://res.cloudinary.com/dspmhtcux/image/upload/v1770322999/sofa_yaqmq9.png";
+      // Photos
+      const HERO_PHOTO_URL = "https://res.cloudinary.com/dspmhtcux/image/upload/v1770322985/hero_photo_bsl2x4.png";
+      const YEAR_PHOTO_URL = "https://res.cloudinary.com/dspmhtcux/image/upload/v1770322977/guess_the_year_ybfupi.jpg";
+      const LIVERPOOL_PHOTO_URL = "https://res.cloudinary.com/dspmhtcux/image/upload/v1770323103/liverpool_smojry.png";
+      const SLEEPING_SOFA_PHOTO_URL = "https://res.cloudinary.com/dspmhtcux/image/upload/v1770323004/sleeping_sofa_pj2yuk.png";
+      const MUM_BOSS_PHOTO_URL = "https://res.cloudinary.com/dspmhtcux/image/upload/v1770323005/Yes_boss_rh1jgw.png";
+      const CAKE_PHOTO_URL = "https://res.cloudinary.com/dspmhtcux/image/upload/v1770323113/Eating_ffxvgv.png";
+      const SOFA_PHOTO_URL = "https://res.cloudinary.com/dspmhtcux/image/upload/v1770322999/sofa_yaqmq9.png";
 
-    /**********************
-     * DATA
-     **********************/
-    const DAD_FACTS = [
-      "Dad’s first job was a paper round — the original daily grind.",
-      "Orange squash: Dad’s official fuel.",
-      "Birmingham roots. Coventry legend.",
-      "Sci-fi is Dad’s genre. Aliens = acceptable. Paying full price = not.",
-      "Watching a movie with Dad is like watching a silent film. Not because of the TV, but because he’s provided the stereo snoring.",
-      "Fish & chips: the takeaway that never gets old.",
-      "Liverpool: Dad will explain the line-up to you whether you ask or not.",
-      "The sofa isn’t furniture — it’s headquarters.",
-    ];
+      /**********************
+       * DATA
+       **********************/
+      const DAD_FACTS = [
+        "Dad’s first job was a paper round — the original daily grind.",
+        "Orange squash: Dad’s official fuel.",
+        "Birmingham roots. Coventry legend.",
+        "Sci-fi is Dad’s genre. Aliens = acceptable. Paying full price = not.",
+        "Watching a movie with Dad is like watching a silent film. Not because of the TV, but because he’s provided the stereo snoring.",
+        "Fish & chips: the takeaway that never gets old.",
+        "Liverpool: Dad will explain the line-up to you whether you ask or not.",
+        "The sofa isn’t furniture — it’s headquarters.",
+      ];
 
-    const RAW_QUESTIONS = [
-      { id:"q1", text:"What was Dad’s first job?", options:["Paper round","Factory work","Taxi driver","Shop assistant"], correctIndex:0 },
-      { id:"q2", text:"What’s Dad’s go-to drink?", options:["Orange squash","Tea","Coffee","Water"], correctIndex:0 },
-      { id:"q3", text:"Which city did Dad grow up in?", options:["Birmingham","Coventry","Leicester","London"], correctIndex:0 },
-      { id:"q4", text:"Dad’s favourite film genre?", options:["Sci-fi","Comedy","Action","Documentary"], correctIndex:0 },
-      { id:"q5", text:"What time does Dad usually wake up?", options:["7–8am","6–7am","5–6am","After 9am"], correctIndex:0 },
-      { id:"q6", text:"Dad’s favourite takeaway?", options:["Fish & chips","Indian","Chinese","Pizza"], correctIndex:0 },
-      { id:"q7", text:"Which team does Dad support?", options:["Liverpool","Man United","Arsenal","Man City"], correctIndex:0 },
-      { id:"q8", text:"Dad’s favourite place to relax?", options:["Sofa","Garden","Kitchen table","In the car (parked)"], correctIndex:0 },
-      { id:"q9", text:"Bonus: What year was this photo taken?", options:["2009","2012","2015","2018"], correctIndex:2, photoUrl:YEAR_PHOTO_URL },
-      { id:"q10", text:"Dad’s ‘signature’ hobby?", options:["Talking to customers","Going for a drive","Reading the news","Doing a bit of DIY"], correctIndex:0 },
-      { id:"q11", text:"Which is Dad’s favourite spirit drink?", options:["Remy Martin","Famous Grouse","Martell","Smirnoff"], correctIndex:0 },
-      { id:"q12", text:"Dad’s most legendary ‘Dad move’?", options:["Falling asleep while watching TV","Checking the thermostat","Turning off every light","Reusing every carrier bag"], correctIndex:0 },
-      { id:"q13", text:"If Dad says ‘we’ll leave at 7’, what does he mean?", options:["7:00 exactly","6:55","Whenever Mum is ready","After one more tea"], correctIndex:2 },
-      { id:"q14", text:"What’s Dad most likely to complain about?", options:["Cold weather","Traffic","Prices","Slow service"], correctIndex:0 },
-      { id:"q15", text:"Which season does Dad prefer?", options:["Summer","Spring","Autumn","Winter"], correctIndex:0 },
-      { id:"q16", text:"Dad’s favourite sport to watch on TV?", options:["Football","Cricket","Boxing","Tennis"], correctIndex:0 },
-      { id:"q17", text:"What phone does Dad use?", options:["iPhone 15 Pro","Samsung S24 Ultra","Google Pixel 8 Pro","Samsung S21"], correctIndex:1 },
-      { id:"q18", text:"When Dad’s watching a film, when is he most likely to fall asleep?", options:["During the action scene","Halfway through","Just after the opening credits","Right at the end"], correctIndex:2 },
-      { id:"q19", text:"What’s most important for Dad’s pint of Guinness?", options:["Extra cold","A perfect shamrock pour","It comes in a Guinness glass","No head on it"], correctIndex:2 },
-      { id:"q20", text:"How well does Dad maintain his car?", options:["Full service every 6 months","Cleans it every weekend","Just drives it — warning lights aren’t his problem","Knows the tyre pressure by heart"], correctIndex:2 },
-      { id:"q21", text:"How good is Dad at taking photos?", options:["Basically a professional","Perfect framing every time","You’ll be lucky if his thumb isn’t in the corner","Refuses to take photos at all"], correctIndex:2 },
-      { id:"q22", text:"What year was Dad born?", options:["1964","1965","1966","1967"], correctIndex:2 },
-      { id:"q23", text:"What was the name of Dad’s dog?", options:["Joy","Rocky","Max","Bruno"], correctIndex:0 },
-      { id:"q24", text:"What was the name of Dad’s primary school?", options:["Marlborough Primary School","Small Heath Primary School","Park Hill Primary School","Somerville Primary School"], correctIndex:0 },
-      { id:"q25", text:"How old was Dad when he left school to start working?", options:["15","16","17","18"], correctIndex:1 },
-      { id:"q26", text:"What was Dad’s favourite sport to play at school?", options:["Football","Cricket","Squash","Badminton"], correctIndex:2 },
-      { id:"q27", text:"What’s Dad’s favourite type of cake?", options:["Chocolate","Cheesecake","Victoria sponge","All of them"], correctIndex:3 },
-    ];
+      const RAW_QUESTIONS = [
+        { id:"q1", text:"What was Dad’s first job?", options:["Paper round","Factory work","Taxi driver","Shop assistant"], correctIndex:0 },
+        { id:"q2", text:"What’s Dad’s go-to drink?", options:["Orange squash","Tea","Coffee","Water"], correctIndex:0 },
+        { id:"q3", text:"Which city did Dad grow up in?", options:["Birmingham","Coventry","Leicester","London"], correctIndex:0 },
+        { id:"q4", text:"Dad’s favourite film genre?", options:["Sci-fi","Comedy","Action","Documentary"], correctIndex:0 },
+        { id:"q5", text:"What time does Dad usually wake up?", options:["7–8am","6–7am","5–6am","After 9am"], correctIndex:0 },
+        { id:"q6", text:"Dad’s favourite takeaway?", options:["Fish & chips","Indian","Chinese","Pizza"], correctIndex:0 },
+        { id:"q7", text:"Which team does Dad support?", options:["Liverpool","Man United","Arsenal","Man City"], correctIndex:0 },
+        { id:"q8", text:"Dad’s favourite place to relax?", options:["Sofa","Garden","Kitchen table","In the car (parked)"], correctIndex:0 },
+        { id:"q9", text:"Bonus: What year was this photo taken?", options:["2009","2012","2015","2018"], correctIndex:2, photoUrl:YEAR_PHOTO_URL },
+        { id:"q10", text:"Dad’s ‘signature’ hobby?", options:["Talking to customers","Going for a drive","Reading the news","Doing a bit of DIY"], correctIndex:0 },
+        { id:"q11", text:"Which is Dad’s favourite spirit drink?", options:["Remy Martin","Famous Grouse","Martell","Smirnoff"], correctIndex:0 },
+        { id:"q12", text:"Dad’s most legendary ‘Dad move’?", options:["Falling asleep while watching TV","Checking the thermostat","Turning off every light","Reusing every carrier bag"], correctIndex:0 },
+        { id:"q13", text:"If Dad says ‘we’ll leave at 7’, what does he mean?", options:["7:00 exactly","6:55","Whenever Mum is ready","After one more tea"], correctIndex:2 },
+        { id:"q14", text:"What’s Dad most likely to complain about?", options:["Cold weather","Traffic","Prices","Slow service"], correctIndex:0 },
+        { id:"q15", text:"Which season does Dad prefer?", options:["Summer","Spring","Autumn","Winter"], correctIndex:0 },
+        { id:"q16", text:"Dad’s favourite sport to watch on TV?", options:["Football","Cricket","Boxing","Tennis"], correctIndex:0 },
+        { id:"q17", text:"What phone does Dad use?", options:["iPhone 15 Pro","Samsung S24 Ultra","Google Pixel 8 Pro","Samsung S21"], correctIndex:1 },
+        { id:"q18", text:"When Dad’s watching a film, when is he most likely to fall asleep?", options:["During the action scene","Halfway through","Just after the opening credits","Right at the end"], correctIndex:2 },
+        { id:"q19", text:"What’s most important for Dad’s pint of Guinness?", options:["Extra cold","A perfect shamrock pour","It comes in a Guinness glass","No head on it"], correctIndex:2 },
+        { id:"q20", text:"How well does Dad maintain his car?", options:["Full service every 6 months","Cleans it every weekend","Just drives it — warning lights aren’t his problem","Knows the tyre pressure by heart"], correctIndex:2 },
+        { id:"q21", text:"How good is Dad at taking photos?", options:["Basically a professional","Perfect framing every time","You’ll be lucky if his thumb isn’t in the corner","Refuses to take photos at all"], correctIndex:2 },
+        { id:"q22", text:"What year was Dad born?", options:["1964","1965","1966","1967"], correctIndex:2 },
+        { id:"q23", text:"What was the name of Dad’s dog?", options:["Joy","Rocky","Max","Bruno"], correctIndex:0 },
+        { id:"q24", text:"What was the name of Dad’s primary school?", options:["Marlborough Primary School","Small Heath Primary School","Park Hill Primary School","Somerville Primary School"], correctIndex:0 },
+        { id:"q25", text:"How old was Dad when he left school to start working?", options:["15","16","17","18"], correctIndex:1 },
+        { id:"q26", text:"What was Dad’s favourite sport to play at school?", options:["Football","Cricket","Squash","Badminton"], correctIndex:2 },
+        { id:"q27", text:"What’s Dad’s favourite type of cake?", options:["Chocolate","Cheesecake","Victoria sponge","All of them"], correctIndex:3 },
+      ];
 
-    // Post-correct “moment” cards (only after correct answer, after tapping Next)
-    const POST_CORRECT_MOMENTS = {
-      q7:  { photoUrl: LIVERPOOL_PHOTO_URL, caption: "Correct. If Liverpool lose, please give Dad a moment." },
-      q8:  { photoUrl: SOFA_PHOTO_URL, caption: "Correct. The sofa isn’t furniture — it’s headquarters." },
-      q13: { photoUrl: MUM_BOSS_PHOTO_URL, caption: "Correct. Mum runs the schedule. Dad just announces it." },
-      q18: { photoUrl: SLEEPING_SOFA_PHOTO_URL, caption: "If you’re watching with Dad, you’re basically watching alone." },
-      q27: { photoUrl: CAKE_PHOTO_URL, caption: "Oh yes — he loves a sweet treat. Evidence attached." },
-    };
-
-    /**********************
-     * STATE
-     **********************/
-    const screenEl = document.getElementById("screen");
-    const lbBody = document.getElementById("lbBody");
-    const lbTitle = document.getElementById("lbTitle");
-    const adminArea = document.getElementById("adminArea");
-    const confettiEl = document.getElementById("confetti");
-    const netPill = document.getElementById("net-pill");
-
-    const TAG_KEY = `dad60_tag_${QUIZ_VERSION}`;
-    const DEVICE_KEY = `dad60_device_${QUIZ_VERSION}`;
-
-    function uid(len=18){
-      const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
-      let s = "";
-      for(let i=0;i<len;i++) s += chars[Math.floor(Math.random()*chars.length)];
-      return s + "-" + Date.now().toString(36);
-    }
-    function getDeviceId(){
-      let d = localStorage.getItem(DEVICE_KEY);
-      if(!d){ d = uid(22); localStorage.setItem(DEVICE_KEY, d); }
-      return d;
-    }
-    function getEmojiTag(){
-      let t = localStorage.getItem(TAG_KEY);
-      if(!t){
-        const pool = ["🦁","🧠","⚡","🔥","🍰","🏆","🎯","🎈","🕺","😴","👑","🍀"];
-        t = pool[Math.floor(Math.random()*pool.length)];
-        localStorage.setItem(TAG_KEY, t);
-      }
-      return t;
-    }
-    function clampName(name){
-      name = (name||"").trim();
-      name = name.replace(/\s+/g," ");
-      if(name.length > 30) name = name.slice(0,30);
-      return name;
-    }
-
-    let state = {
-      screen: "welcome", // welcome | ready | quiz | fact | moment | results
-      name: "",
-      idx: 0,
-      score: 0,
-      picked: null,
-      locked: false,
-      feedback: null, // {kind, text}
-      startedAt: null,
-      endedAt: null,
-      factText: "",
-      pendingMoment: null,
-      momentShownFor: null,
-      scores: [],
-      adminArmed: false,
-      adminPwd: "",
-      adminBusy: false,
-      adminErr: "",
-      targetDevice: "",
-      titleTaps: 0,
-      titleTapTimer: null
-    };
-
-    /**********************
-     * SUPABASE
-     **********************/
-    const supabase = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
-
-    if(!supabase){
-      netPill.textContent = "Leaderboard offline";
-      netPill.style.borderColor = "rgba(239,68,68,.35)";
-      netPill.style.color = "rgba(255,220,220,.95)";
-    }
-
-    async function fetchLeaderboard(){
-      if(!supabase) return [];
-      const { data, error } = await supabase
-        .from("leaderboard_scores")
-        .select("device_id,name,best_score,best_time_ms,total_questions,updated_at")
-        .order("best_score", { ascending: false })
-        .order("best_time_ms", { ascending: true })
-        .order("updated_at", { ascending: false })
-        .limit(30);
-
-      if(error){ console.warn("fetchLeaderboard", error.message); return []; }
-
-      return (data||[]).map(r => ({
-        id: r.device_id,
-        deviceId: r.device_id,
-        name: r.name,
-        score: r.best_score,
-        total: r.total_questions,
-        durationMs: r.best_time_ms,
-        when: new Date(r.updated_at).getTime(),
-      }));
-    }
-
-    async function fetchMyRow(deviceId){
-      if(!supabase) return null;
-      const { data, error } = await supabase
-        .from("leaderboard_scores")
-        .select("device_id,name,best_score,best_time_ms,total_questions,updated_at")
-        .eq("device_id", deviceId)
-        .maybeSingle();
-      if(error){ console.warn("fetchMyRow", error.message); return null; }
-      return data || null;
-    }
-
-    function attemptBeatsBest(best, attempt){
-      if(!best) return true;
-      if(attempt.score > best.best_score) return true;
-      if(attempt.score < best.best_score) return false;
-      return attempt.time < best.best_time_ms;
-    }
-
-    async function upsertBestToSupabase({deviceId, name, score, total, durationMs}){
-      if(!supabase) return;
-      const existing = await fetchMyRow(deviceId);
-      if(!attemptBeatsBest(existing, {score, time: durationMs})) return;
-
-      const payload = {
-        device_id: deviceId,
-        name,
-        best_score: score,
-        best_time_ms: durationMs,
-        total_questions: total,
-        updated_at: new Date().toISOString()
+      const POST_CORRECT_MOMENTS = {
+        q7:  { photoUrl: LIVERPOOL_PHOTO_URL, caption: "Correct. If Liverpool lose, please give Dad a moment." },
+        q8:  { photoUrl: SOFA_PHOTO_URL, caption: "Correct. The sofa isn’t furniture — it’s headquarters." },
+        q13: { photoUrl: MUM_BOSS_PHOTO_URL, caption: "Correct. Mum runs the schedule. Dad just announces it." },
+        q18: { photoUrl: SLEEPING_SOFA_PHOTO_URL, caption: "If you’re watching with Dad, you’re basically watching alone." },
+        q27: { photoUrl: CAKE_PHOTO_URL, caption: "Oh yes — he loves a sweet treat. Evidence attached." },
       };
-      const { error } = await supabase.from("leaderboard_scores").upsert(payload, { onConflict: "device_id" });
-      if(error) console.warn("upsert", error.message);
-    }
 
-    async function deleteAllRows(){
-      if(!supabase) return false;
-      const { error } = await supabase.from("leaderboard_scores").delete().neq("device_id","");
-      if(error){ console.warn("deleteAll", error.message); return false; }
-      return true;
-    }
+      /**********************
+       * STATE
+       **********************/
+      const screenEl = document.getElementById("screen");
+      const lbBody = document.getElementById("lbBody");
+      const lbTitle = document.getElementById("lbTitle");
+      const adminArea = document.getElementById("adminArea");
+      const confettiEl = document.getElementById("confetti");
+      const netPill = document.getElementById("net-pill");
 
-    async function deleteByDeviceId(deviceId){
-      if(!supabase) return false;
-      const { error } = await supabase.from("leaderboard_scores").delete().eq("device_id", deviceId);
-      if(error){ console.warn("deleteByDeviceId", error.message); return false; }
-      return true;
-    }
+      const TAG_KEY = `dad60_tag_${QUIZ_VERSION}`;
+      const DEVICE_KEY = `dad60_device_${QUIZ_VERSION}`;
 
-    /**********************
-     * QUIZ LOGIC
-     **********************/
-    function shuffledQuestions(){
-      return RAW_QUESTIONS.map(q => ({...q}));
-    }
-    const QUESTIONS = shuffledQuestions();
-    const TOTAL = QUESTIONS.length;
-
-    function currentQ(){ return QUESTIONS[state.idx]; }
-
-    function formatTime(ms){
-      if(ms == null) return "—";
-      const s = Math.max(0, Math.round(ms/1000));
-      const m = Math.floor(s/60);
-      const r = s % 60;
-      return m ? `${m}:${String(r).padStart(2,"0")}` : `${r}s`;
-    }
-
-    function pickFact(){
-      return DAD_FACTS[Math.floor(Math.random()*DAD_FACTS.length)];
-    }
-
-    function showConfetti(){
-      confettiEl.innerHTML = "";
-      const pieces = 90;
-      for(let i=0;i<pieces;i++){
-        const el = document.createElement("i");
-        el.style.left = (Math.random()*100) + "vw";
-        el.style.animationDelay = (Math.random()*0.2) + "s";
-        el.style.transform = `rotate(${Math.random()*360}deg)`;
-        el.style.background = `hsl(${Math.floor(Math.random()*360)}, 90%, 60%)`;
-        confettiEl.appendChild(el);
+      function uid(len=18){
+        const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+        let s = "";
+        for(let i=0;i<len;i++) s += chars[Math.floor(Math.random()*chars.length)];
+        return s + "-" + Date.now().toString(36);
       }
-      setTimeout(() => { confettiEl.innerHTML = ""; }, 1600);
-    }
-
-    function resetRun(){
-      state.idx = 0;
-      state.score = 0;
-      state.picked = null;
-      state.locked = false;
-      state.feedback = null;
-      state.startedAt = null;
-      state.endedAt = null;
-      state.pendingMoment = null;
-      state.momentShownFor = null;
-    }
-
-    function startQuiz(){
-      resetRun();
-      state.startedAt = Date.now();
-      state.screen = "quiz";
-      render();
-    }
-
-    function lockAnswer(pickIdx){
-      if(state.locked) return;
-      state.picked = pickIdx;
-      state.locked = true;
-
-      const q = currentQ();
-      const correct = pickIdx === q.correctIndex;
-      if(correct){
-        state.score += 1;
-        state.feedback = {kind:"good", text:"Correct."};
-      } else {
-        const roasts = [
-          "Nope. Dad is quietly judging you right now.",
-          "That was… confident. And wrong.",
-          "Bold guess. Absolutely not.",
-          "Dad just sighed. Deeply."
-        ];
-        state.feedback = {kind:"bad", text: roasts[Math.floor(Math.random()*roasts.length)]};
+      function getDeviceId(){
+        let d = localStorage.getItem(DEVICE_KEY);
+        if(!d){ d = uid(22); localStorage.setItem(DEVICE_KEY, d); }
+        return d;
       }
-      render();
-    }
+      function getEmojiTag(){
+        let t = localStorage.getItem(TAG_KEY);
+        if(!t){
+          const pool = ["🦁","🧠","⚡","🔥","🍰","🏆","🎯","🎈","🕺","😴","👑","🍀"];
+          t = pool[Math.floor(Math.random()*pool.length)];
+          localStorage.setItem(TAG_KEY, t);
+        }
+        return t;
+      }
+      function clampName(name){
+        name = (name||"").trim();
+        name = name.replace(/\s+/g," ");
+        if(name.length > 30) name = name.slice(0,30);
+        return name;
+      }
 
-    function nextFromQuiz(){
-      if(!state.locked) return;
+      let state = {
+        screen: "welcome",
+        name: "",
+        idx: 0,
+        score: 0,
+        picked: null,
+        locked: false,
+        feedback: null,
+        startedAt: null,
+        endedAt: null,
+        factText: "",
+        pendingMoment: null,
+        momentShownFor: null,
+        scores: [],
+        adminArmed: false,
+        adminPwd: "",
+        adminBusy: false,
+        adminErr: "",
+        targetDevice: "",
+        titleTaps: 0,
+        titleTapTimer: null
+      };
 
-      const q = currentQ();
-      const wasCorrect = state.feedback && state.feedback.kind === "good";
+      /**********************
+       * SUPABASE
+       **********************/
+      // IMPORTANT: use a different variable name to avoid clashing with the global `supabase`
+      const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
 
-      if(wasCorrect && POST_CORRECT_MOMENTS[q.id] && state.momentShownFor !== q.id){
-        state.pendingMoment = POST_CORRECT_MOMENTS[q.id];
-        state.momentShownFor = q.id;
-        state.screen = "moment";
+      if(!sb){
+        netPill.textContent = "Leaderboard offline";
+        netPill.style.borderColor = "rgba(239,68,68,.35)";
+        netPill.style.color = "rgba(255,220,220,.95)";
+      }
+
+      async function fetchLeaderboard(){
+        if(!sb) return [];
+        const { data, error } = await sb
+          .from("leaderboard_scores")
+          .select("device_id,name,best_score,best_time_ms,total_questions,updated_at")
+          .order("best_score", { ascending: false })
+          .order("best_time_ms", { ascending: true })
+          .order("updated_at", { ascending: false })
+          .limit(30);
+
+        if(error){ console.warn("fetchLeaderboard", error.message); return []; }
+
+        return (data||[]).map(r => ({
+          id: r.device_id,
+          deviceId: r.device_id,
+          name: r.name,
+          score: r.best_score,
+          total: r.total_questions,
+          durationMs: r.best_time_ms,
+          when: new Date(r.updated_at).getTime(),
+        }));
+      }
+
+      async function fetchMyRow(deviceId){
+        if(!sb) return null;
+        const { data, error } = await sb
+          .from("leaderboard_scores")
+          .select("device_id,name,best_score,best_time_ms,total_questions,updated_at")
+          .eq("device_id", deviceId)
+          .maybeSingle();
+        if(error){ console.warn("fetchMyRow", error.message); return null; }
+        return data || null;
+      }
+
+      function attemptBeatsBest(best, attempt){
+        if(!best) return true;
+        if(attempt.score > best.best_score) return true;
+        if(attempt.score < best.best_score) return false;
+        return attempt.time < best.best_time_ms;
+      }
+
+      async function upsertBestToSupabase({deviceId, name, score, total, durationMs}){
+        if(!sb) return;
+        const existing = await fetchMyRow(deviceId);
+        if(!attemptBeatsBest(existing, {score, time: durationMs})) return;
+
+        const payload = {
+          device_id: deviceId,
+          name,
+          best_score: score,
+          best_time_ms: durationMs,
+          total_questions: total,
+          updated_at: new Date().toISOString()
+        };
+        const { error } = await sb.from("leaderboard_scores").upsert(payload, { onConflict: "device_id" });
+        if(error) console.warn("upsert", error.message);
+      }
+
+      async function deleteAllRows(){
+        if(!sb) return false;
+        const { error } = await sb.from("leaderboard_scores").delete().neq("device_id","");
+        if(error){ console.warn("deleteAll", error.message); return false; }
+        return true;
+      }
+
+      async function deleteByDeviceId(deviceId){
+        if(!sb) return false;
+        const { error } = await sb.from("leaderboard_scores").delete().eq("device_id", deviceId);
+        if(error){ console.warn("deleteByDeviceId", error.message); return false; }
+        return true;
+      }
+
+      /**********************
+       * QUIZ LOGIC
+       **********************/
+      const QUESTIONS = RAW_QUESTIONS.map(q => ({...q}));
+      const TOTAL = QUESTIONS.length;
+
+      function currentQ(){ return QUESTIONS[state.idx]; }
+
+      function formatTime(ms){
+        if(ms == null) return "—";
+        const s = Math.max(0, Math.round(ms/1000));
+        const m = Math.floor(s/60);
+        const r = s % 60;
+        return m ? `${m}:${String(r).padStart(2,"0")}` : `${r}s`;
+      }
+
+      function pickFact(){
+        return DAD_FACTS[Math.floor(Math.random()*DAD_FACTS.length)];
+      }
+
+      function showConfetti(){
+        confettiEl.innerHTML = "";
+        const pieces = 90;
+        for(let i=0;i<pieces;i++){
+          const el = document.createElement("i");
+          el.style.left = (Math.random()*100) + "vw";
+          el.style.animationDelay = (Math.random()*0.2) + "s";
+          el.style.transform = `rotate(${Math.random()*360}deg)`;
+          el.style.background = `hsl(${Math.floor(Math.random()*360)}, 90%, 60%)`;
+          confettiEl.appendChild(el);
+        }
+        setTimeout(() => { confettiEl.innerHTML = ""; }, 1600);
+      }
+
+      function resetRun(){
+        state.idx = 0;
+        state.score = 0;
+        state.picked = null;
+        state.locked = false;
+        state.feedback = null;
+        state.startedAt = null;
+        state.endedAt = null;
+        state.pendingMoment = null;
+        state.momentShownFor = null;
+      }
+
+      function startQuiz(){
+        resetRun();
+        state.startedAt = Date.now();
+        state.screen = "quiz";
         render();
-        return;
       }
 
-      const nextIdx = state.idx + 1;
-      if(nextIdx < TOTAL && nextIdx % 5 === 0){
-        state.factText = pickFact();
-        state.screen = "fact";
+      function lockAnswer(pickIdx){
+        if(state.locked) return;
+        state.picked = pickIdx;
+        state.locked = true;
+
+        const q = currentQ();
+        const correct = pickIdx === q.correctIndex;
+        if(correct){
+          state.score += 1;
+          state.feedback = {kind:"good", text:"Correct."};
+        } else {
+          const roasts = [
+            "Nope. Dad is quietly judging you right now.",
+            "That was… confident. And wrong.",
+            "Bold guess. Absolutely not.",
+            "Dad just sighed. Deeply."
+          ];
+          state.feedback = {kind:"bad", text: roasts[Math.floor(Math.random()*roasts.length)]};
+        }
         render();
-        return;
       }
 
-      advance();
-    }
+      function nextFromQuiz(){
+        if(!state.locked) return;
 
-    function continueFromMoment(){
-      state.pendingMoment = null;
+        const q = currentQ();
+        const wasCorrect = state.feedback && state.feedback.kind === "good";
 
-      const nextIdx = state.idx + 1;
-      if(nextIdx < TOTAL && nextIdx % 5 === 0){
-        state.factText = pickFact();
-        state.screen = "fact";
+        if(wasCorrect && POST_CORRECT_MOMENTS[q.id] && state.momentShownFor !== q.id){
+          state.pendingMoment = POST_CORRECT_MOMENTS[q.id];
+          state.momentShownFor = q.id;
+          state.screen = "moment";
+          render();
+          return;
+        }
+
+        const nextIdx = state.idx + 1;
+        if(nextIdx < TOTAL && nextIdx % 5 === 0){
+          state.factText = pickFact();
+          state.screen = "fact";
+          render();
+          return;
+        }
+
+        advance();
+      }
+
+      function continueFromMoment(){
+        state.pendingMoment = null;
+
+        const nextIdx = state.idx + 1;
+        if(nextIdx < TOTAL && nextIdx % 5 === 0){
+          state.factText = pickFact();
+          state.screen = "fact";
+          render();
+          return;
+        }
+        advance();
+      }
+
+      function continueFromFact(){
+        advance();
+      }
+
+      async function finishQuiz(){
+        state.endedAt = Date.now();
+        state.screen = "results";
+
+        const durationMs = state.endedAt - state.startedAt;
+        const deviceId = getDeviceId();
+        const tag = getEmojiTag();
+        const safeName = clampName(state.name) || "Guest";
+        const total = TOTAL;
+        const score = state.score;
+
+        if(score === total) showConfetti();
+
+        await upsertBestToSupabase({
+          deviceId,
+          name: `${safeName} ${tag}`,
+          score,
+          total,
+          durationMs
+        });
+
+        state.scores = await fetchLeaderboard();
+        renderLeaderboard();
         render();
-        return;
       }
-      advance();
-    }
 
-    function continueFromFact(){
-      advance();
-    }
-
-    async function finishQuiz(){
-      state.endedAt = Date.now();
-      state.screen = "results";
-
-      const durationMs = state.endedAt - state.startedAt;
-      const deviceId = getDeviceId();
-      const tag = getEmojiTag();
-      const safeName = clampName(state.name) || "Guest";
-      const total = TOTAL;
-      const score = state.score;
-
-      if(score === total) showConfetti();
-
-      await upsertBestToSupabase({
-        deviceId,
-        name: `${safeName} ${tag}`,
-        score,
-        total,
-        durationMs
-      });
-
-      state.scores = await fetchLeaderboard();
-      renderLeaderboard();
-      render();
-    }
-
-    function advance(){
-      const nextIdx = state.idx + 1;
-      if(nextIdx >= TOTAL){
-        finishQuiz();
-        return;
+      function advance(){
+        const nextIdx = state.idx + 1;
+        if(nextIdx >= TOTAL){
+          finishQuiz();
+          return;
+        }
+        state.idx = nextIdx;
+        state.picked = null;
+        state.locked = false;
+        state.feedback = null;
+        state.screen = "quiz";
+        render();
       }
-      state.idx = nextIdx;
-      state.picked = null;
-      state.locked = false;
-      state.feedback = null;
-      state.screen = "quiz";
-      render();
-    }
 
-    /**********************
-     * RENDER
-     **********************/
-    function renderWelcome(){
-      return `
-        <div class="inner">
-          <h1 class="title">How well do you know Dad?</h1>
-          <p class="subtitle">Quick quiz for his 60th. Put your name in, answer the questions, and see where you land on the leaderboard.</p>
-          <div class="imgbox" id="heroBox">
+      /**********************
+       * RENDER
+       **********************/
+      function renderWelcome(){
+        return `
+          <div class="inner">
+            <h1 class="title">How well do you know Dad?</h1>
+            <p class="subtitle">Quick quiz for his 60th. Put your name in, answer the questions, and see where you land on the leaderboard.</p>
+            <div class="imgbox" id="heroBox">
+              <div class="skeleton"></div>
+              <img src="${HERO_PHOTO_URL}" alt="Dad" loading="eager" decoding="async" onload="this.previousElementSibling.style.display='none'">
+            </div>
+
+            <div class="divider"></div>
+            <label class="qmeta">Your name</label>
+            <input id="nameInput" placeholder="e.g., Sunny" maxlength="30" />
+            <div class="btnrow">
+              <button class="primary" id="toReady">Continue</button>
+            </div>
+            <div class="feedback" style="margin-top:12px">
+              Tip: Only your score shows on the leaderboard.
+            </div>
+          </div>
+        `;
+      }
+
+      function renderReady(){
+        return `
+          <div class="inner">
+            <h1 class="title">Ready?</h1>
+            <p class="subtitle">Answer ${TOTAL} questions. Don’t overthink it… but also don’t embarrass yourself.</p>
+            <div class="btnrow">
+              <button class="primary" id="startBtn">Start quiz</button>
+            </div>
+            <div class="divider"></div>
+            <div class="qmeta">Your device ID (for admin clears):</div>
+            <div class="feedback">${getDeviceId()}</div>
+          </div>
+        `;
+      }
+
+      function renderQuiz(){
+        const q = currentQ();
+        const qn = state.idx + 1;
+
+        const photoHtml = q.photoUrl ? `
+          <div style="margin-top:10px">
+            <div class="imgbox">
+              <div class="skeleton"></div>
+              <img src="${q.photoUrl}" alt="Photo" loading="lazy" decoding="async"
+                onload="this.previousElementSibling.style.display='none'">
+            </div>
+          </div>
+        ` : "";
+
+        const optionsHtml = q.options.map((opt, i) => {
+          let cls = "opt";
+          if(state.locked && state.picked === i){
+            cls += (state.feedback?.kind === "good") ? " good" : " bad";
+          }
+          const disabled = state.locked ? "disabled" : "";
+          return `<button class="${cls}" data-idx="${i}" ${disabled}>${opt}</button>`;
+        }).join("");
+
+        const fb = state.feedback
+          ? `<div class="feedback ${state.feedback.kind}">${state.feedback.text}</div>`
+          : "";
+
+        const nextDisabled = state.locked ? "" : "disabled";
+
+        return `
+          <div class="inner">
+            <div class="qmeta">Question ${qn} of ${TOTAL}</div>
+            <div class="qtext">${q.text}</div>
+            ${photoHtml}
+            <div class="options" id="options">${optionsHtml}</div>
+            ${fb}
+            <div class="btnrow">
+              <button class="primary" id="nextBtn" ${nextDisabled}>Next</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderFact(){
+        return `
+          <div class="inner">
+            <div class="qmeta">Dad fact</div>
+            <div class="qtext" style="font-size:20px">${state.factText}</div>
+            <div class="btnrow">
+              <button class="primary" id="factContinue">Continue</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderMoment(){
+        const m = state.pendingMoment;
+        const photo = m?.photoUrl ? `
+          <div class="imgbox" style="margin-top:10px">
             <div class="skeleton"></div>
-            <img src="${HERO_PHOTO_URL}" alt="Dad" loading="eager" decoding="async" onload="this.previousElementSibling.style.display='none'">
-          </div>
-
-          <div class="divider"></div>
-          <label class="qmeta">Your name</label>
-          <input id="nameInput" placeholder="e.g., Sunny" maxlength="30" />
-          <div class="btnrow">
-            <button class="primary" id="toReady">Continue</button>
-          </div>
-          <div class="feedback" style="margin-top:12px">
-            Tip: Only your score shows on the leaderboard.
-          </div>
-        </div>
-      `;
-    }
-
-    function renderReady(){
-      return `
-        <div class="inner">
-          <h1 class="title">Ready?</h1>
-          <p class="subtitle">Answer ${TOTAL} questions. Don’t overthink it… but also don’t embarrass yourself.</p>
-          <div class="btnrow">
-            <button class="primary" id="startBtn">Start quiz</button>
-          </div>
-          <div class="divider"></div>
-          <div class="qmeta">Your device ID (for admin clears):</div>
-          <div class="feedback">${getDeviceId()}</div>
-        </div>
-      `;
-    }
-
-    function renderQuiz(){
-      const q = currentQ();
-      const qn = state.idx + 1;
-
-      const photoHtml = q.photoUrl ? `
-        <div style="margin-top:10px">
-          <div class="imgbox">
-            <div class="skeleton"></div>
-            <img src="${q.photoUrl}" alt="Photo" loading="lazy" decoding="async"
+            <img src="${m.photoUrl}" alt="Dad moment" loading="lazy" decoding="async"
               onload="this.previousElementSibling.style.display='none'">
           </div>
-        </div>
-      ` : "";
+        ` : "";
+        return `
+          <div class="inner">
+            <div class="qmeta">Dad moment</div>
+            <div class="qtext" style="font-size:20px">${m?.caption || ""}</div>
+            ${photo}
+            <div class="btnrow">
+              <button class="primary" id="momentContinue">Continue</button>
+            </div>
+          </div>
+        `;
+      }
 
-      const optionsHtml = q.options.map((opt, i) => {
-        let cls = "opt";
-        if(state.locked && state.picked === i){
-          cls += (state.feedback?.kind === "good") ? " good" : " bad";
+      function renderResults(){
+        const total = TOTAL;
+        const score = state.score;
+        const dur = (state.endedAt && state.startedAt) ? (state.endedAt - state.startedAt) : 0;
+
+        const deviceId = getDeviceId();
+        return `
+          <div class="inner">
+            <h1 class="title">Done.</h1>
+            <p class="subtitle">Your score is locked in. Go check the leaderboard and start talking nonsense about who “cheated”.</p>
+
+            <div class="row">
+              <div class="card" style="margin:0; border-radius:22px">
+                <div class="inner" style="padding:12px">
+                  <div class="qmeta">Score</div>
+                  <div class="qtext" style="margin:0">${score} / ${total}</div>
+                </div>
+              </div>
+              <div class="card" style="margin:0; border-radius:22px">
+                <div class="inner" style="padding:12px">
+                  <div class="qmeta">Time</div>
+                  <div class="qtext" style="margin:0">${formatTime(dur)}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="qmeta">Your device ID (for admin clears):</div>
+            <div class="feedback">${deviceId}</div>
+
+            <div class="btnrow">
+              <button id="playAgain">Play again</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function render(){
+        let html = "";
+        if(state.screen === "welcome") html = renderWelcome();
+        if(state.screen === "ready") html = renderReady();
+        if(state.screen === "quiz") html = renderQuiz();
+        if(state.screen === "fact") html = renderFact();
+        if(state.screen === "moment") html = renderMoment();
+        if(state.screen === "results") html = renderResults();
+        screenEl.innerHTML = html;
+
+        if(state.screen === "welcome"){
+          const input = document.getElementById("nameInput");
+          input.value = state.name || "";
+          input.addEventListener("input", e => state.name = e.target.value);
+
+          document.getElementById("toReady").addEventListener("click", () => {
+            const n = clampName(state.name);
+            if(!n){
+              alert("Put your name in first.");
+              return;
+            }
+            state.name = n;
+            state.screen = "ready";
+            render();
+          });
         }
-        const disabled = state.locked ? "disabled" : "";
-        return `<button class="${cls}" data-idx="${i}" ${disabled}>${opt}</button>`;
-      }).join("");
 
-      const fb = state.feedback
-        ? `<div class="feedback ${state.feedback.kind}">${state.feedback.text}</div>`
-        : "";
+        if(state.screen === "ready"){
+          document.getElementById("startBtn").addEventListener("click", startQuiz);
+        }
 
-      const nextDisabled = state.locked ? "" : "disabled";
+        if(state.screen === "quiz"){
+          const opts = document.getElementById("options");
+          opts.addEventListener("click", (e) => {
+            const btn = e.target.closest("button");
+            if(!btn) return;
+            const idx = Number(btn.getAttribute("data-idx"));
+            if(Number.isNaN(idx)) return;
+            lockAnswer(idx);
+          });
+          document.getElementById("nextBtn").addEventListener("click", nextFromQuiz);
+        }
 
-      return `
-        <div class="inner">
-          <div class="qmeta">Question ${qn} of ${TOTAL}</div>
-          <div class="qtext">${q.text}</div>
-          ${photoHtml}
-          <div class="options" id="options">${optionsHtml}</div>
-          ${fb}
-          <div class="btnrow">
-            <button class="primary" id="nextBtn" ${nextDisabled}>Next</button>
-          </div>
-        </div>
-      `;
-    }
+        if(state.screen === "fact"){
+          document.getElementById("factContinue").addEventListener("click", continueFromFact);
+        }
 
-    function renderFact(){
-      return `
-        <div class="inner">
-          <div class="qmeta">Dad fact</div>
-          <div class="qtext" style="font-size:20px">${state.factText}</div>
-          <div class="btnrow">
-            <button class="primary" id="factContinue">Continue</button>
-          </div>
-        </div>
-      `;
-    }
+        if(state.screen === "moment"){
+          document.getElementById("momentContinue").addEventListener("click", continueFromMoment);
+        }
 
-    function renderMoment(){
-      const m = state.pendingMoment;
-      const photo = m?.photoUrl ? `
-        <div class="imgbox" style="margin-top:10px">
-          <div class="skeleton"></div>
-          <img src="${m.photoUrl}" alt="Dad moment" loading="lazy" decoding="async"
-            onload="this.previousElementSibling.style.display='none'">
-        </div>
-      ` : "";
-      return `
-        <div class="inner">
-          <div class="qmeta">Dad moment</div>
-          <div class="qtext" style="font-size:20px">${m?.caption || ""}</div>
-          ${photo}
-          <div class="btnrow">
-            <button class="primary" id="momentContinue">Continue</button>
-          </div>
-        </div>
-      `;
-    }
+        if(state.screen === "results"){
+          document.getElementById("playAgain").addEventListener("click", () => {
+            resetRun();
+            state.screen = "ready";
+            render();
+          });
+        }
+      }
 
-    function renderResults(){
-      const total = TOTAL;
-      const score = state.score;
-      const dur = (state.endedAt && state.startedAt) ? (state.endedAt - state.startedAt) : 0;
+      function renderLeaderboard(){
+        const rows = state.scores || [];
+        lbBody.innerHTML = rows.map((r, i) => `
+          <tr>
+            <td class="rank">${i+1}</td>
+            <td>${escapeHtml(r.name || "Guest")}</td>
+            <td class="score">${r.score}/${r.total}</td>
+            <td class="time">${formatTime(r.durationMs)}</td>
+          </tr>
+        `).join("") || `
+          <tr><td colspan="4" style="padding:14px;color:var(--muted)">No scores yet.</td></tr>
+        `;
+      }
 
-      const deviceId = getDeviceId();
-      return `
-        <div class="inner">
-          <h1 class="title">Done.</h1>
-          <p class="subtitle">Your score is locked in. Go check the leaderboard and start talking nonsense about who “cheated”.</p>
+      function escapeHtml(s){
+        return String(s||"").replace(/[&<>"']/g, (m)=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[m]));
+      }
 
-          <div class="row">
-            <div class="card" style="margin:0; border-radius:22px">
-              <div class="inner" style="padding:12px">
-                <div class="qmeta">Score</div>
-                <div class="qtext" style="margin:0">${score} / ${total}</div>
-              </div>
+      /**********************
+       * ADMIN (hidden)
+       **********************/
+      function renderAdmin(){
+        if(!state.adminArmed){
+          adminArea.innerHTML = "";
+          return;
+        }
+        adminArea.innerHTML = `
+          <div class="adminbox">
+            <div style="font-weight:900">Admin mode enabled</div>
+            <div class="grid">
+              <input id="adminPwd" type="password" placeholder="Admin password" value="${escapeHtml(state.adminPwd)}" />
+              <input id="targetDev" placeholder="Device ID to clear (optional)" value="${escapeHtml(state.targetDevice)}" />
+              ${state.adminErr ? `<div class="feedback bad" style="margin:0">${escapeHtml(state.adminErr)}</div>` : ``}
             </div>
-            <div class="card" style="margin:0; border-radius:22px">
-              <div class="inner" style="padding:12px">
-                <div class="qmeta">Time</div>
-                <div class="qtext" style="margin:0">${formatTime(dur)}</div>
-              </div>
+            <div class="actions">
+              <button id="adminRefresh">Refresh</button>
+              <button class="danger" id="adminClearAll">${state.adminBusy ? "Clearing…" : "Clear ALL"}</button>
+              <button class="warn" id="adminClearDev">${state.adminBusy ? "Clearing…" : "Clear device"}</button>
+            </div>
+            <div class="small" style="margin-top:8px;color:rgba(255,245,220,.85)">
+              Admin password: Dad60Reset! (browser-only). Requires DELETE policy in Supabase.
             </div>
           </div>
+        `;
 
-          <div class="divider"></div>
+        document.getElementById("adminPwd").addEventListener("input", e => state.adminPwd = e.target.value);
+        document.getElementById("targetDev").addEventListener("input", e => state.targetDevice = e.target.value);
 
-          <div class="qmeta">Your device ID (for admin clears):</div>
-          <div class="feedback">${deviceId}</div>
+        document.getElementById("adminRefresh").addEventListener("click", async () => {
+          state.scores = await fetchLeaderboard();
+          renderLeaderboard();
+        });
 
-          <div class="btnrow">
-            <button id="playAgain">Play again</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function render(){
-      let html = "";
-      if(state.screen === "welcome") html = renderWelcome();
-      if(state.screen === "ready") html = renderReady();
-      if(state.screen === "quiz") html = renderQuiz();
-      if(state.screen === "fact") html = renderFact();
-      if(state.screen === "moment") html = renderMoment();
-      if(state.screen === "results") html = renderResults();
-      screenEl.innerHTML = html;
-
-      if(state.screen === "welcome"){
-        const input = document.getElementById("nameInput");
-        input.value = state.name || "";
-        input.addEventListener("input", e => state.name = e.target.value);
-
-        document.getElementById("toReady").addEventListener("click", () => {
-          const n = clampName(state.name);
-          if(!n){
-            alert("Put your name in first.");
+        document.getElementById("adminClearAll").addEventListener("click", async () => {
+          if(state.adminBusy) return;
+          if(state.adminPwd !== RESET_PASSWORD){
+            state.adminErr = "Wrong password.";
+            renderAdmin();
             return;
           }
-          state.name = n;
-          state.screen = "ready";
-          render();
+          state.adminErr = "";
+          const ok = confirm("Clear ALL rows for everyone? This wipes everything.");
+          if(!ok) return;
+
+          state.adminBusy = true;
+          renderAdmin();
+          const success = await deleteAllRows();
+          state.adminBusy = false;
+
+          if(!success){
+            state.adminErr = "Reset failed. Check Supabase DELETE policy + RLS.";
+            renderAdmin();
+            return;
+          }
+          state.scores = await fetchLeaderboard();
+          renderLeaderboard();
+          renderAdmin();
+        });
+
+        document.getElementById("adminClearDev").addEventListener("click", async () => {
+          if(state.adminBusy) return;
+          if(state.adminPwd !== RESET_PASSWORD){
+            state.adminErr = "Wrong password.";
+            renderAdmin();
+            return;
+          }
+          const dev = (state.targetDevice||"").trim();
+          if(!dev){
+            state.adminErr = "Enter a device ID to clear.";
+            renderAdmin();
+            return;
+          }
+          state.adminErr = "";
+          const ok = confirm("Clear device row: " + dev + " ?");
+          if(!ok) return;
+
+          state.adminBusy = true;
+          renderAdmin();
+          const success = await deleteByDeviceId(dev);
+          state.adminBusy = false;
+
+          if(!success){
+            state.adminErr = "Clear failed. Check Supabase DELETE policy + RLS.";
+            renderAdmin();
+            return;
+          }
+          state.targetDevice = "";
+          state.scores = await fetchLeaderboard();
+          renderLeaderboard();
+          renderAdmin();
         });
       }
 
-      if(state.screen === "ready"){
-        document.getElementById("startBtn").addEventListener("click", startQuiz);
-      }
+      lbTitle.addEventListener("click", () => {
+        state.titleTaps += 1;
+        if(state.titleTapTimer) clearTimeout(state.titleTapTimer);
+        state.titleTapTimer = setTimeout(() => { state.titleTaps = 0; }, 3000);
 
-      if(state.screen === "quiz"){
-        const opts = document.getElementById("options");
-        opts.addEventListener("click", (e) => {
-          const btn = e.target.closest("button");
-          if(!btn) return;
-          const idx = Number(btn.getAttribute("data-idx"));
-          if(Number.isNaN(idx)) return;
-          lockAnswer(idx);
-        });
-        document.getElementById("nextBtn").addEventListener("click", nextFromQuiz);
-      }
-
-      if(state.screen === "fact"){
-        document.getElementById("factContinue").addEventListener("click", continueFromFact);
-      }
-
-      if(state.screen === "moment"){
-        document.getElementById("momentContinue").addEventListener("click", continueFromMoment);
-      }
-
-      if(state.screen === "results"){
-        document.getElementById("playAgain").addEventListener("click", () => {
-          resetRun();
-          state.screen = "ready";
-          render();
-        });
-      }
-    }
-
-    function renderLeaderboard(){
-      const rows = state.scores || [];
-      lbBody.innerHTML = rows.map((r, i) => `
-        <tr>
-          <td class="rank">${i+1}</td>
-          <td>${escapeHtml(r.name || "Guest")}</td>
-          <td class="score">${r.score}/${r.total}</td>
-          <td class="time">${formatTime(r.durationMs)}</td>
-        </tr>
-      `).join("") || `
-        <tr><td colspan="4" style="padding:14px;color:var(--muted)">No scores yet.</td></tr>
-      `;
-    }
-
-    function escapeHtml(s){
-      return String(s||"").replace(/[&<>"']/g, (m)=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[m]));
-    }
-
-    /**********************
-     * ADMIN (hidden)
-     **********************/
-    function renderAdmin(){
-      if(!state.adminArmed){
-        adminArea.innerHTML = "";
-        return;
-      }
-      adminArea.innerHTML = `
-        <div class="adminbox">
-          <div style="font-weight:900">Admin mode enabled</div>
-          <div class="grid">
-            <input id="adminPwd" type="password" placeholder="Admin password" value="${escapeHtml(state.adminPwd)}" />
-            <input id="targetDev" placeholder="Device ID to clear (optional)" value="${escapeHtml(state.targetDevice)}" />
-            ${state.adminErr ? `<div class="feedback bad" style="margin:0">${escapeHtml(state.adminErr)}</div>` : ``}
-          </div>
-          <div class="actions">
-            <button id="adminRefresh">Refresh</button>
-            <button class="danger" id="adminClearAll">${state.adminBusy ? "Clearing…" : "Clear ALL"}</button>
-            <button class="warn" id="adminClearDev">${state.adminBusy ? "Clearing…" : "Clear device"}</button>
-          </div>
-          <div class="small" style="margin-top:8px;color:rgba(255,245,220,.85)">
-            Admin password: Dad60Reset! (browser-only). Requires DELETE policy in Supabase.
-          </div>
-        </div>
-      `;
-
-      document.getElementById("adminPwd").addEventListener("input", e => state.adminPwd = e.target.value);
-      document.getElementById("targetDev").addEventListener("input", e => state.targetDevice = e.target.value);
-
-      document.getElementById("adminRefresh").addEventListener("click", async () => {
-        state.scores = await fetchLeaderboard();
-        renderLeaderboard();
+        if(state.titleTaps >= 7){
+          state.adminArmed = !state.adminArmed;
+          state.titleTaps = 0;
+          renderAdmin();
+        }
       });
 
-      document.getElementById("adminClearAll").addEventListener("click", async () => {
-        if(state.adminBusy) return;
-        if(state.adminPwd !== RESET_PASSWORD){
-          state.adminErr = "Wrong password.";
-          renderAdmin();
-          return;
-        }
-        state.adminErr = "";
-        const ok = confirm("Clear ALL rows for everyone? This wipes everything.");
-        if(!ok) return;
-
-        state.adminBusy = true;
-        renderAdmin();
-        const success = await deleteAllRows();
-        state.adminBusy = false;
-
-        if(!success){
-          state.adminErr = "Reset failed. Check Supabase DELETE policy + RLS.";
-          renderAdmin();
-          return;
-        }
+      /**********************
+       * BOOT
+       **********************/
+      async function boot(){
+        render();
         state.scores = await fetchLeaderboard();
         renderLeaderboard();
         renderAdmin();
-      });
 
-      document.getElementById("adminClearDev").addEventListener("click", async () => {
-        if(state.adminBusy) return;
-        if(state.adminPwd !== RESET_PASSWORD){
-          state.adminErr = "Wrong password.";
-          renderAdmin();
-          return;
-        }
-        const dev = (state.targetDevice||"").trim();
-        if(!dev){
-          state.adminErr = "Enter a device ID to clear.";
-          renderAdmin();
-          return;
-        }
-        state.adminErr = "";
-        const ok = confirm("Clear device row: " + dev + " ?");
-        if(!ok) return;
-
-        state.adminBusy = true;
-        renderAdmin();
-        const success = await deleteByDeviceId(dev);
-        state.adminBusy = false;
-
-        if(!success){
-          state.adminErr = "Clear failed. Check Supabase DELETE policy + RLS.";
-          renderAdmin();
-          return;
-        }
-        state.targetDevice = "";
-        state.scores = await fetchLeaderboard();
-        renderLeaderboard();
-        renderAdmin();
-      });
-    }
-
-    lbTitle.addEventListener("click", () => {
-      state.titleTaps += 1;
-      if(state.titleTapTimer) clearTimeout(state.titleTapTimer);
-      state.titleTapTimer = setTimeout(() => { state.titleTaps = 0; }, 3000);
-
-      if(state.titleTaps >= 7){
-        state.adminArmed = !state.adminArmed;
-        state.titleTaps = 0;
-        renderAdmin();
+        setInterval(async () => {
+          state.scores = await fetchLeaderboard();
+          renderLeaderboard();
+        }, 7000);
       }
-    });
-
-    /**********************
-     * BOOT
-     **********************/
-    async function boot(){
-      render();
-      state.scores = await fetchLeaderboard();
-      renderLeaderboard();
-      renderAdmin();
-
-      setInterval(async () => {
-        state.scores = await fetchLeaderboard();
-        renderLeaderboard();
-      }, 7000);
-    }
-    boot();
+      boot();
+    })();
   </script>
 </body>
 </html>
